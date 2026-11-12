@@ -61,6 +61,7 @@ namespace Pac_Man
 
         public void SetCells()
         {
+            TotalPellets = 0;
             int rows = Board.Rows;
             int cols = Board.Cols;
             for (int r = 0; r < rows; r++)

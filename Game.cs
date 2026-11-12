@@ -23,6 +23,8 @@ namespace Pac_Man
             Ghost Inky = new Ghost('i', Board, Color.SkyBlue, Direction.Right, 10f, '3', false, true);
             Ghost Clyde = new Ghost('c', Board, Color.Orange, Direction.Right, 15f, '4', false, true);
             Ghosts = new List<Ghost> { Blinky, Pinky, Inky, Clyde };
+            TimeInScatter = 5f;
+            TimeToScatter = 10f;
         }
         public int HeightWindow { get; private set; }
         public int WidthWindow { get; private set; }
@@ -32,6 +34,8 @@ namespace Pac_Man
         public float TimeInDead { get; set; }
         public float TimeToLife { get; set; }
         public float TimeToNext { get; set; }
+        public float TimeToScatter { get; set; }
+        public float TimeInScatter { get; set; }
         public GameStatus Status { get; set; } = GameStatus.Start;
         public Board Board { get; set; }
         public Maze Maze { get; set; }
@@ -173,6 +177,13 @@ namespace Pac_Man
             var scared = Player.UpdatePoints(Maze);
             if (scared)
                 setScared();
+            else
+            {
+                if (TimeToScatter > 0)
+                    CheckToBeScatteCounter();
+                else
+                    CheckInScatteCounter();
+            }
         }
 
         public void MoveGhost()
@@ -220,7 +231,7 @@ namespace Pac_Man
             foreach(var g in Ghosts)
             {
                 if(!Collides(Player, g)) continue;
-                if(g.Status == GhostStatus.normal)
+                if(g.Status == GhostStatus.normal || g.Status == GhostStatus.scatter)
                 {
                     KillPlayer();
                     return;
@@ -248,7 +259,7 @@ namespace Pac_Man
             foreach (var g in Ghosts)
                 g.Reset();
             Maze.SetCells();
-            TimeInDead = 5f;
+            TimeInDead = 2f;
             Status = GameStatus.Ready;
         }
         public void setScared()
@@ -276,7 +287,7 @@ namespace Pac_Man
                     Player.DesiredDirection = Direction.Left;
                     foreach (var g in Ghosts)
                         g.Reset();
-                    TimeInDead = 5f;
+                    TimeInDead = 2f;
                     Status = GameStatus.Ready;
                 }
             }
@@ -292,8 +303,39 @@ namespace Pac_Man
             foreach (var g in Ghosts)
                 g.Reset();
             Maze.SetCells();
-            TimeInDead = 5f;
+            TimeInDead = 2f;
             Status = GameStatus.Ready;
+        }
+
+        public void CheckToBeScatteCounter()
+        {
+            if (TimeToScatter <= 0)
+            {
+                foreach (var g in Ghosts)
+                    g.SetScatter();
+                TimeInScatter = 5f;
+            }
+            else
+            {
+                TimeToScatter -= DeltaTime;
+            }
+        }
+
+        public void CheckInScatteCounter()
+        {
+            if (TimeInScatter <= 0)
+            {
+                foreach (var g in Ghosts)
+                {
+                    g.Direction = g.GetReverse(g.Direction);
+                    g.SetNormal();
+                }
+                TimeToScatter = 10f;
+            }
+            else
+            {
+                TimeInScatter -= DeltaTime;
+            }
         }
     }
 }

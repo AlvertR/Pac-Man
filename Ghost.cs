@@ -26,8 +26,8 @@ namespace Pac_Man
             ScatterCorner = new ScatterCorner(Board.GetInitialPosition(cornerChar)[0], Board.GetInitialPosition(cornerChar)[1]);
             Status = GhostStatus.normal;
             TimeScared = 10f;
-            TimeInScatter = 5f;
-            TimeToScatter = 10f;
+            //TimeInScatter = 5f;
+            //TimeToScatter = 10f;
             SwitchSprite = false;
             IntervalScared = 0f;
         }
@@ -38,8 +38,8 @@ namespace Pac_Man
         public float TimeToStartMove { get; set; }
         public float InitialTimeToStartMove { get; set; }
         public float TimeScared { get; set; }
-        public float TimeInScatter { get; set; }
-        public float TimeToScatter { get; set; }
+        //public float TimeInScatter { get; set; }
+        //public float TimeToScatter { get; set; }
         public float IntervalScared { get; set; }
         public Direction InitialDirection { get; set; }
         public int[] LastCell {  get; set; } = new int[2];
@@ -108,7 +108,7 @@ namespace Pac_Man
             Direction = GetReverse(Direction);
             LastCell[0] = -1;
             LastCell[1] = -1;
-            TimeInScatter = 5f;
+            //TimeInScatter = 5f;
         }
         public void SetNormal()
         { 
@@ -117,7 +117,7 @@ namespace Pac_Man
             Speed = NormalSpeed;
             IntervalScared = 0f;
             SwitchSprite = false;
-            TimeToScatter = 10f;
+            //TimeToScatter = 10f;
         }
 
         public void SetDead()
@@ -175,35 +175,35 @@ namespace Pac_Man
             }
         }
 
-        public void CheckInScatteCounter(float deltaTime)
-        {
-            if (Status == GhostStatus.scatter)
-            {
-                if (TimeInScatter <= 0)
-                {
-                    SetNormal();
-                }
-                else
-                {
-                    TimeInScatter -= deltaTime;
-                }
-            }
-        }
+        //public void CheckInScatteCounter(float deltaTime)
+        //{
+        //    if (Status == GhostStatus.scatter)
+        //    {
+        //        if (TimeInScatter <= 0)
+        //        {
+        //            SetNormal();
+        //        }
+        //        else
+        //        {
+        //            TimeInScatter -= deltaTime;
+        //        }
+        //    }
+        //}
 
-        public void CheckToBeScatteCounter(float deltaTime)
-        {
-            if (Status == GhostStatus.normal)
-            {
-                if (TimeToScatter <= 0)
-                {
-                    SetScatter();
-                }
-                else
-                {
-                    TimeToScatter -= deltaTime;
-                }
-            }
-        }
+        //public void CheckToBeScatteCounter(float deltaTime)
+        //{
+        //    if (Status == GhostStatus.normal)
+        //    {
+        //        if (TimeToScatter <= 0)
+        //        {
+        //            SetScatter();
+        //        }
+        //        else
+        //        {
+        //            TimeToScatter -= deltaTime;
+        //        }
+        //    }
+        //}
 
         public bool isInitialCell(int row, int col)
         {
@@ -271,7 +271,7 @@ namespace Pac_Man
                     }
                     else
                     {
-                        CheckToBeScatteCounter(deltaTime);
+                        //CheckToBeScatteCounter(deltaTime);
                         ChooseDirection(maze, targetRow, targetCol);
                     }
                 }
@@ -280,8 +280,8 @@ namespace Pac_Man
             }
             if (Status == GhostStatus.scared)
                 CheckScaredCounter(deltaTime);
-            if (Status == GhostStatus.scatter)
-                CheckInScatteCounter(deltaTime);
+            //if (Status == GhostStatus.scatter)
+            //    CheckInScatteCounter(deltaTime);
         }
 
         public (int row, int col) GetTarget(Entity entity, int n)
