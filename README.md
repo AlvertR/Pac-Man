@@ -1,72 +1,73 @@
 ﻿# Pac-Man
 
-Bugs
+ Bugs nuevos
 
-✅1. Los fantasmas en scatter no matan al jugador (Game.cs:223)
-   CheckCollision solo mata cuando g.Status == GhostStatus.normal. Un fantasma en scatter pasa a través de Pac-Man sin
-   hacerle nada, y como cada fantasma entra a scatter cada 10 s, pasa seguido. Es el más grave.
-   if (g.Status == GhostStatus.normal || g.Status == GhostStatus.scatter)
+  1. Los ojos (fantasma muerto) se convierten en un fantasma que mata y va a 200 de velocidad (Game.cs:323).
+  La condición es g.Status != GhostStatus.scared, y eso incluye a los dead. Si comes un fantasma y en ese momento
+  empieza el scatter:
+  - El fantasma pasa a scatter con Speed = EyeSpeed (200) y CanUseDoor = true.
+  - Se dibuja completo, te mata al tocarte y se va a su esquina sin volver a la casa.
 
-✅2. Después de "Fin del juego" y reiniciar con R, ya no puedes pasar de nivel (Maze.cs:62)
-   SetCells() suma a TotalPellets, pero nunca lo regresa a 0 antes de empezar. En NextLevel funciona de casualidad,
-   porque el contador ya vale 0. En cambio, ResetGame llama SetCells() con los pellets que sobraron de la partida
-   perdida. El contador queda en sobrantes + total, y nunca llega a 0.
-   La solución es poner TotalPellets = 0; al inicio de SetCells().
+  Arreglo: if (g.Status == GhostStatus.normal).
 
-1/2 3. Solo la primera muerte dura 2 s (Game.cs:251, 279, 295)
-   El constructor pone TimeInDead = 2f, pero ResetPositions, ResetGame y NextLevel lo regresan a 5f. Te conviene una
-   constante const float DeadTime = 2f; y usarla en los cuatro lugares. Lo mismo aplica a TimeToLife y TimeToNext.
+  2. Los fantasmas que se vuelven normal durante el scatter persiguen en vez de ir a su esquina.
+  El modo global no se guarda en ningún lado. Solo se aplica en el frame en que cambia. Por eso, durante los 5 s de
+  scatter:
+  - un fantasma que termina scared (CheckScaredCounter → SetNormal),
+  - uno que revive en la casa (Revive → SetNormal),
+  - y los que salen de la casa después de morir tú (Reset → SetNormal)
 
-✅4. El scatter/chase se desincroniza entre fantasmas (Ghost.cs:274, SetNormal)
+  quedan en normal, o sea persiguiendo, aunque el modo sea scatter. Esto es justo lo de "separar modo y estado" que
+  estaba en Mejoras. Arreglo: guarda un GhostMode CurrentMode en Game. En MoveGhost, si el fantasma está normal y
+  CurrentMode == Scatter, usa como objetivo ScatterCorner. Así ya no necesitas GhostStatus.scatter.
 
-- Cada fantasma tiene su propio TimeToScatter, y solo avanza cuando el fantasma ya salió de la casa. Como Blinky,
-  Pinky, Inky y Clyde salen en momentos distintos, cada uno entra a scatter en un momento distinto.
-- SetNormal() pone TimeToScatter = 10f. Por eso comerte un power pellet o un fantasma reinicia el contador de chase de
-  ese fantasma.
-- Al salir de scatter a normal no hay reversa. En el original, el fantasma da media vuelta en los dos cambios de modo.
-- En el frame en que entra a scatter (CheckToBeScatteCounter), igual llama ChooseDirection con el objetivo de chase.
-  Es un detalle menor.
+  3. Los timers de scatter no se reinician (NextLevel, ResetGame, ResetPositions).
+  Si mueres o pasas de nivel a la mitad de un ciclo, el siguiente arranca con el tiempo que sobró. Por ejemplo, puedes
+  empezar un nivel con scatter a los 0.5 s, o con los 5 s de scatter perdidos porque los fantasmas ya se reiniciaron a
+  normal. Pon TimeToScatter = 10f; TimeInScatter = 5f; en los tres métodos. Esto se resuelve solo si haces el
+  ResetActors() de Mejoras.
 
-✅5. Si te matan en el mismo frame en que comes el último pellet, pierdes una vida (Game.cs:106)
-   CheckEndLevel cambia el estado a NextLevel, pero en ese mismo frame todavía corren MoveGhost y CheckCollision. Si un
-   fantasma te toca, KillPlayer sobrescribe el estado y te quita la vida. Agrega un return cuando se completa el nivel:
-   if (CheckEndLevel()) break; // que devuelva bool
+  4. La reversa al salir de scatter puede dejar a un fantasma atorado (Game.cs:346).
+  Aquí haces GetReverse pero no invalidas LastCell, cosa que SetScatter y SetScared sí hacen. Supón que el fantasma está
+  en el centro de una intersección y ya decidió (LastCell == celda actual), y la reversa apunta a una pared:
+  - Move lo deja pegado en la celda (Entity.cs:143).
+  - ChooseDirection sale temprano porque isLastCell es verdadero.
 
-✅6. Warning CS8602 (Game.cs:193)
-   Ahora el warning sale por blinky, que viene de un FirstOrDefault. Usa Ghosts.First(...) o guarda a Blinky en un campo
-   desde el constructor.
+  Se queda quieto hasta el siguiente power pellet. Es raro que pase, pero cuando pasa se nota. Arreglo: el Reverse() que
+  ya estaba en Mejoras (reversa + LastCell = -1), y úsalo en los tres lugares.
 
-Mejoras
+  5. (Menor) El timer de scatter sigue corriendo mientras los fantasmas están asustados.
+  En el original se pausa durante el modo frightened. Además, en el frame en que comes un power pellet el timer no
+  avanza (else en Game.cs:181). No hace daño, pero no es intencional. Lo más simple es avanzar el timer solo si ningún
+  fantasma está scared.
 
-- Separar el modo del estado. scatter y normal son modos globales del nivel, mientras que scared y dead son estados de
-  cada fantasma. Te recomiendo mover el timer de modo a Game, con un GhostMode CurrentMode y una tabla de tiempos
-  como la del original: 7/20/7/20/5/20/5/∞. Cuando cambie el modo, llama g.Reverse() en los fantasmas que estén en
-  normal. Con eso se arreglan todos los puntos del bug 4, y en BaseMove solo eliges el objetivo según el modo.
-- Extraer Reverse(). SetScared y SetScatter repiten GetReverse y la invalidación de LastCell. Sácalo a un método
-  Reverse().
-- ResetPositions, NextLevel y ResetGame repiten las mismas 5 o 6 líneas para reiniciar al jugador y a los fantasmas.
-  Extráelas a un ResetActors().
-- Detalles chicos:
-  - Hay una variable sin usar: var change = TimeScared; (Ghost.cs:163).
-  - Hay typos en CheckInScatteCounter y CheckToBeScatteCounter.
-  - EatedGhosts debería ser EatenGhosts.
-  - setScared debería ser SetScared.
-  - "Pack-Man" en la pantalla de inicio debería ser "Pac-Man".
-- Parámetros de Reset(). Ahora que Blinky empieza dentro de la casa, el punto ?? 4 del README ya no aplica. Puedes
-  quitar los parámetros outOfRoom/canUseDoor de Reset() y también los del constructor, porque los cuatro fantasmas
-  usan los mismos valores.
+  Mejoras (siguen pendientes)
 
-Lo que falta
+  - Código comentado en Ghost.cs: quita los bloques //TimeInScatter, //CheckInScatteCounter y demás (líneas 29-30,
+    41-42, 111, 120, 178-206, 274, 283-284). Para eso tienes git.
+  - Recursión en CheckToBeScatteCounter/CheckInScatteCounter: se llaman a sí mismas para aplicar el cambio. Funciona,
+    pero es raro de leer. Con el CurrentMode + una tabla de tiempos queda un solo método:
+  ModeTimer -= DeltaTime;
+  if (ModeTimer <= 0) { CurrentMode = Toggle(CurrentMode); ModeTimer = NextDuration(); ReverseNormalGhosts(); }
+  - ResetActors(): sigue duplicado en tres métodos, y ahí van a vivir también los timers del bug 3.
+  - Detalles que siguen igual: var change sin usar (Ghost.cs:163), typos Scatte, EatedGhosts, setScared y "Pack-Man"
+    (Game.cs:74). ResetGame no reinicia EatedGhosts.
+  - Parámetros de Reset()/constructor: outOfRoom/canUseDoor siguen sin hacer falta.
 
-1. Contador de nivel y dificultad. Un Level que se muestre en pantalla, y que en cada nivel suba la velocidad de los
-   fantasmas y baje TimeScared. Hoy el nivel 5 es idéntico al nivel 1.
-2. Scatter/chase global, como se describe en las mejoras.
-3. Vida extra a los 10,000 puntos y high score. Para el high score basta un archivo de texto.
-4. Fruta bonus. Aparece después de 70 y 170 pellets comidos.
-5. Mostrar los puntos al comer un fantasma (200/400/…) en su posición, con un congelamiento corto.
-6. (Opcional) Aceptar las flechas durante Ready para que el primer giro no se pierda.
+  Lo que falta
 
-Te sugiero empezar por los bugs 1 y 2, que se notan en el juego y cada uno se arregla con una línea. Después sigue el
-scatter global, que resuelve el bug 4 completo.
+  1. Nivel y dificultad: un contador Level en pantalla, y que con cada nivel suba la velocidad y baje TimeScared.
+  2. Tabla de tiempos de scatter/chase: 7/20/7/20/5/20/5/∞ en vez de 5/10 fijo y para siempre.
+  3. Vida extra a los 10,000 puntos y high score.
+  4. Fruta bonus a los 70 y 170 pellets.
+  5. Puntos al comer un fantasma (200/400/…) con un congelamiento corto.
+  6. (Opcional) Input durante Ready.
 
-IA de los fantasmas. En cada intersección, el fantasma elige la casilla vecina más cercana a un objetivo, y no puede dar media vuelta. El objetivo cambia según el fantasma: - Blinky: la casilla del jugador. - Pinky ('r'): 4 casillas delante del jugador. - Inky ('i'): un vector calculado desde Blinky. - Clyde ('c'): persigue al jugador, pero si está a menos de 8 casillas se va a su esquina.
+  Orden sugerido: primero el bug 1 (una línea, y se nota mucho en el juego). Luego el CurrentMode, que resuelve los bugs
+  2 y 5. Después ResetActors() + Reverse(), que resuelven los bugs 3 y 4.
+
+IA de los fantasmas. En cada intersección, el fantasma elige la casilla vecina más cercana a un objetivo, y no puede dar media vuelta. El objetivo cambia según el fantasma: 
+- Blinky: la casilla del jugador. 
+- Pinky ('r'): 4 casillas delante del jugador. 
+- Inky ('i'): un vector calculado desde Blinky. 
+- Clyde ('c'): persigue al jugador, pero si está a menos de 8 casillas se va a su esquina.
