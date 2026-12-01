@@ -17,7 +17,7 @@ Bugs
    El constructor pone TimeInDead = 2f, pero ResetPositions, ResetGame y NextLevel lo regresan a 5f. Te conviene una
    constante const float DeadTime = 2f; y usarla en los cuatro lugares. Lo mismo aplica a TimeToLife y TimeToNext.
 
-4. El scatter/chase se desincroniza entre fantasmas (Ghost.cs:274, SetNormal)
+✅4. El scatter/chase se desincroniza entre fantasmas (Ghost.cs:274, SetNormal)
 
 - Cada fantasma tiene su propio TimeToScatter, y solo avanza cuando el fantasma ya salió de la casa. Como Blinky,
   Pinky, Inky y Clyde salen en momentos distintos, cada uno entra a scatter en un momento distinto.
@@ -27,12 +27,12 @@ Bugs
 - En el frame en que entra a scatter (CheckToBeScatteCounter), igual llama ChooseDirection con el objetivo de chase.
   Es un detalle menor.
 
-5. Si te matan en el mismo frame en que comes el último pellet, pierdes una vida (Game.cs:106)
+✅5. Si te matan en el mismo frame en que comes el último pellet, pierdes una vida (Game.cs:106)
    CheckEndLevel cambia el estado a NextLevel, pero en ese mismo frame todavía corren MoveGhost y CheckCollision. Si un
    fantasma te toca, KillPlayer sobrescribe el estado y te quita la vida. Agrega un return cuando se completa el nivel:
    if (CheckEndLevel()) break; // que devuelva bool
 
-6. Warning CS8602 (Game.cs:193)
+✅6. Warning CS8602 (Game.cs:193)
    Ahora el warning sale por blinky, que viene de un FirstOrDefault. Usa Ghosts.First(...) o guarda a Blinky en un campo
    desde el constructor.
 

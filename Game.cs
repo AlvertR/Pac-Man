@@ -107,7 +107,8 @@ namespace Pac_Man
             switch (Status) {
                 case GameStatus.Playing:
                     MovementPlayer();
-                    CheckEndLevel();
+                    if(CheckEndLevel())
+                        break;
                     MoveGhost();
                     CheckCollision();
                     break;
@@ -188,7 +189,7 @@ namespace Pac_Man
 
         public void MoveGhost()
         {
-            var blinky = Ghosts.FirstOrDefault(g => g.Key == 'b');
+            var blinky = Ghosts.First(g => g.Key == 'b');
             foreach (var g in Ghosts) {
                 switch (g.Key)
                 {
@@ -245,10 +246,14 @@ namespace Pac_Man
                 }
             }
         }
-        public void CheckEndLevel()
+        public bool CheckEndLevel()
         {
-            if(Maze.TotalPellets <= 0)
+            if (Maze.TotalPellets <= 0)
+            {
                 Status = GameStatus.NextLevel;
+                return true;
+            }
+            return false;
         }
 
         public void NextLevel()
@@ -267,8 +272,10 @@ namespace Pac_Man
             Player.EatedGhosts = 0;
             foreach (var g in Ghosts)
             {
-                if(g.Status != GhostStatus.dead)
+                if (g.Status != GhostStatus.dead)
+                {
                     g.SetScared();
+                }
             }
         }
 
@@ -312,12 +319,19 @@ namespace Pac_Man
             if (TimeToScatter <= 0)
             {
                 foreach (var g in Ghosts)
-                    g.SetScatter();
+                {
+                    if (g.Status != GhostStatus.scared)
+                    {
+                        g.SetScatter();
+                    }
+                }
                 TimeInScatter = 5f;
             }
             else
             {
                 TimeToScatter -= DeltaTime;
+                if(TimeToScatter <= 0)
+                    CheckToBeScatteCounter();
             }
         }
 
@@ -327,14 +341,19 @@ namespace Pac_Man
             {
                 foreach (var g in Ghosts)
                 {
-                    g.Direction = g.GetReverse(g.Direction);
-                    g.SetNormal();
+                    if (g.Status == GhostStatus.scatter)
+                    {
+                        g.Direction = g.GetReverse(g.Direction);
+                        g.SetNormal();
+                    }
                 }
                 TimeToScatter = 10f;
             }
             else
             {
                 TimeInScatter -= DeltaTime;
+                if (TimeInScatter <= 0)
+                    CheckInScatteCounter();
             }
         }
     }
