@@ -2,7 +2,7 @@
 
  Bugs nuevos
 
-  1. Los ojos (fantasma muerto) se convierten en un fantasma que mata y va a 200 de velocidad (Game.cs:323).
+ ✅ 1. Los ojos (fantasma muerto) se convierten en un fantasma que mata y va a 200 de velocidad (Game.cs:323).
   La condición es g.Status != GhostStatus.scared, y eso incluye a los dead. Si comes un fantasma y en ese momento
   empieza el scatter:
   - El fantasma pasa a scatter con Speed = EyeSpeed (200) y CanUseDoor = true.
@@ -10,7 +10,7 @@
 
   Arreglo: if (g.Status == GhostStatus.normal).
 
-  2. Los fantasmas que se vuelven normal durante el scatter persiguen en vez de ir a su esquina.
+  👍2. Los fantasmas que se vuelven normal durante el scatter persiguen en vez de ir a su esquina.
   El modo global no se guarda en ningún lado. Solo se aplica en el frame en que cambia. Por eso, durante los 5 s de
   scatter:
   - un fantasma que termina scared (CheckScaredCounter → SetNormal),
@@ -21,13 +21,13 @@
   estaba en Mejoras. Arreglo: guarda un GhostMode CurrentMode en Game. En MoveGhost, si el fantasma está normal y
   CurrentMode == Scatter, usa como objetivo ScatterCorner. Así ya no necesitas GhostStatus.scatter.
 
-  3. Los timers de scatter no se reinician (NextLevel, ResetGame, ResetPositions).
+  👍3. Los timers de scatter no se reinician (NextLevel, ResetGame, ResetPositions).
   Si mueres o pasas de nivel a la mitad de un ciclo, el siguiente arranca con el tiempo que sobró. Por ejemplo, puedes
   empezar un nivel con scatter a los 0.5 s, o con los 5 s de scatter perdidos porque los fantasmas ya se reiniciaron a
   normal. Pon TimeToScatter = 10f; TimeInScatter = 5f; en los tres métodos. Esto se resuelve solo si haces el
   ResetActors() de Mejoras.
 
-  4. La reversa al salir de scatter puede dejar a un fantasma atorado (Game.cs:346).
+  👍4. La reversa al salir de scatter puede dejar a un fantasma atorado (Game.cs:346).
   Aquí haces GetReverse pero no invalidas LastCell, cosa que SetScatter y SetScared sí hacen. Supón que el fantasma está
   en el centro de una intersección y ya decidió (LastCell == celda actual), y la reversa apunta a una pared:
   - Move lo deja pegado en la celda (Entity.cs:143).
@@ -36,7 +36,7 @@
   Se queda quieto hasta el siguiente power pellet. Es raro que pase, pero cuando pasa se nota. Arreglo: el Reverse() que
   ya estaba en Mejoras (reversa + LastCell = -1), y úsalo en los tres lugares.
 
-  5. (Menor) El timer de scatter sigue corriendo mientras los fantasmas están asustados.
+  👍5. (Menor) El timer de scatter sigue corriendo mientras los fantasmas están asustados.
   En el original se pausa durante el modo frightened. Además, en el frame en que comes un power pellet el timer no
   avanza (else en Game.cs:181). No hace daño, pero no es intencional. Lo más simple es avanzar el timer solo si ningún
   fantasma está scared.
@@ -49,10 +49,10 @@
     pero es raro de leer. Con el CurrentMode + una tabla de tiempos queda un solo método:
   ModeTimer -= DeltaTime;
   if (ModeTimer <= 0) { CurrentMode = Toggle(CurrentMode); ModeTimer = NextDuration(); ReverseNormalGhosts(); }
-  - ResetActors(): sigue duplicado en tres métodos, y ahí van a vivir también los timers del bug 3.
-  - Detalles que siguen igual: var change sin usar (Ghost.cs:163), typos Scatte, EatedGhosts, setScared y "Pack-Man"
+  👍- ResetActors(): sigue duplicado en tres métodos, y ahí van a vivir también los timers del bug 3.
+  ⚠️- Detalles que siguen igual: var change sin usar (Ghost.cs:163), typos Scatte, EatedGhosts, setScared y "Pack-Man"
     (Game.cs:74). ResetGame no reinicia EatedGhosts.
-  - Parámetros de Reset()/constructor: outOfRoom/canUseDoor siguen sin hacer falta.
+ ✅ - Parámetros de Reset()/constructor: outOfRoom/canUseDoor siguen sin hacer falta.
 
   Lo que falta
 

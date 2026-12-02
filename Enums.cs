@@ -35,7 +35,13 @@
     {
         normal,
         scared,
-        scatter,
+        //scatter,
         dead,
+    }
+
+    public enum GhostMode
+    {
+        scatter,
+        normal
     }
 }

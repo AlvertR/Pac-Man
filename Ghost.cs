@@ -50,7 +50,7 @@ namespace Pac_Man
 
         public void Draw()
         {
-            if (Status == GhostStatus.normal || Status == GhostStatus.scatter)
+            if (Status == GhostStatus.normal)// || Status == GhostStatus.scatter)
             {
                 Raylib.DrawCircleSector(new Vector2(Bounds.X + (Bounds.Width / 2), Bounds.Y + (Bounds.Height / 2)), (Board.Pixel / 2), 180, 360, 1, Color);
                 Raylib.DrawRectangleV(new Vector2(Bounds.X, Bounds.Y + (Bounds.Height / 2)), new Vector2(Bounds.Width, Bounds.Height / 2), Color);
@@ -90,26 +90,34 @@ namespace Pac_Man
             }
         }
 
+        public void Reverse()
+        {
+            Direction = GetReverse(Direction);
+            LastCell[0] = -1;
+            LastCell[1] = -1;
+        }
+
         public void SetScared()
         { 
             Status = GhostStatus.scared;
             TimeScared = 10f;
             Speed = FrightSpeed;
-            Direction = GetReverse(Direction);
-            LastCell[0] = -1;
-            LastCell[1] = -1;
+            //Direction = GetReverse(Direction);
+            //LastCell[0] = -1;
+            //LastCell[1] = -1;
+            Reverse();
             IntervalScared = 0f;
             SwitchSprite = false;
         }
 
-        public void SetScatter()
-        {
-            Status = GhostStatus.scatter;
-            Direction = GetReverse(Direction);
-            LastCell[0] = -1;
-            LastCell[1] = -1;
-            //TimeInScatter = 5f;
-        }
+        //public void SetScatter()
+        //{
+        //    Status = GhostStatus.scatter;
+        //    Direction = GetReverse(Direction);
+        //    LastCell[0] = -1;
+        //    LastCell[1] = -1;
+        //    //TimeInScatter = 5f;
+        //}
         public void SetNormal()
         { 
             Status = GhostStatus.normal;
@@ -127,10 +135,10 @@ namespace Pac_Man
             CanUseDoor = true;
         }
 
-        public void Reset( bool outOfRoom = false, bool canUseDoor = true)
+        public void Reset()
         {
             ResetPosition();
-            Revive(InitialTimeToStartMove, false, outOfRoom, canUseDoor);
+            Revive(InitialTimeToStartMove, false, false, true);
         }
 
         public void Revive(float timeToStartMove, bool canMove, bool outOfRoom = false, bool canUseDoor = true)
@@ -160,7 +168,7 @@ namespace Pac_Man
             }
             else
             {
-                var change = TimeScared;
+                //var change = TimeScared;
                 TimeScared -= deltaTime;
                 if (TimeScared < 2)
                 {
@@ -240,7 +248,7 @@ namespace Pac_Man
             }
         }
 
-        public void BaseMove(float deltaTime, Maze maze, int targetRow, int targetCol, Random rnd)
+        public void BaseMove(float deltaTime, Maze maze, int targetRow, int targetCol, Random rnd, GhostMode mode)
         {
             StartMoveCounter(deltaTime);
             if (CanMove)
@@ -265,13 +273,12 @@ namespace Pac_Man
                         int col = rnd.Next(maze.Cells.GetLength(1));
                         ChooseDirection(maze, row, col);
                     }
-                    else if(Status == GhostStatus.scatter)
+                    else if(Status == GhostStatus.normal && mode == GhostMode.scatter)
                     {
                         ChooseDirection(maze, ScatterCorner.Row, ScatterCorner.Col);
                     }
                     else
                     {
-                        //CheckToBeScatteCounter(deltaTime);
                         ChooseDirection(maze, targetRow, targetCol);
                     }
                 }
@@ -280,8 +287,6 @@ namespace Pac_Man
             }
             if (Status == GhostStatus.scared)
                 CheckScaredCounter(deltaTime);
-            //if (Status == GhostStatus.scatter)
-            //    CheckInScatteCounter(deltaTime);
         }
 
         public (int row, int col) GetTarget(Entity entity, int n)
