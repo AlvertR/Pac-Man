@@ -81,7 +81,7 @@ namespace Pac_Man
         public void CheckNewLife()
         {
             int pointsToNewLife = ExtraLifePoints * ExtraLifeFactor;
-            if(Points > pointsToNewLife)
+            if(Points >= pointsToNewLife)
             {
                 Lifes++;
                 ExtraLifeFactor++;
