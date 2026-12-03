@@ -35,7 +35,6 @@
     {
         normal,
         scared,
-        //scatter,
         dead,
     }
 

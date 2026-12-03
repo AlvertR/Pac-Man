@@ -5,6 +5,7 @@ namespace Pac_Man
 {
     public class Player : Entity
     {
+        const int ExtraLifePoints = 10000;
         public Player(char key, float speed, Board board)
             : base(key, speed, board)
         {
@@ -12,15 +13,16 @@ namespace Pac_Man
             Lifes = 3;
             Direction = Direction.Left;
             EatedGhosts = 0;
+            ExtraLifeFactor = 1;
         }
         public Direction DesiredDirection { get; set; } = Direction.None;
         public int Points {  get; set; }
         public int Lifes {  get; set; }
+        public int ExtraLifeFactor {  get; set; }
         public int EatedGhosts {  get; set; }
 
         public void Draw()
         {
-            //Raylib.DrawCircleV(new Vector2(Bounds.X+(Bounds.Width/2), Bounds.Y+(Bounds.Height/2)), (Board.Pixel/2), Color.Yellow);
             if (Direction == Direction.Left)
             {
                 Raylib.DrawCircleSector(new Vector2(Bounds.X + (Bounds.Width / 2), Bounds.Y + (Bounds.Height / 2)), (Board.Pixel / 2), 225, 360, 1, Color.Yellow);
@@ -62,16 +64,28 @@ namespace Pac_Man
                     maze.Cells[MazeRow, MazeCol] = CellType.Path;
                     maze.TotalPellets--;
                     Points += 10;
+                    CheckNewLife();
                 }
                 if (currentCell == CellType.PowerPellet)
                 {
                     maze.Cells[MazeRow, MazeCol] = CellType.Path;
                     maze.TotalPellets--;
                     Points += 50;
+                    CheckNewLife();
                     return true;
                 }
             }
             return false;
+        }
+
+        public void CheckNewLife()
+        {
+            int pointsToNewLife = ExtraLifePoints * ExtraLifeFactor;
+            if(Points > pointsToNewLife)
+            {
+                Lifes++;
+                ExtraLifeFactor++;
+            }
         }
 
         public void UpdateDirection(Maze maze, float deltaTime)

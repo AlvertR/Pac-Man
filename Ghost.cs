@@ -1,15 +1,17 @@
 ﻿using Raylib_cs;
 using System.Numerics;
+using System.Reflection.Emit;
 
 namespace Pac_Man
 {
     public class Ghost : Entity
     {
-        const float NormalSpeed = 80f;
-        const float FrightSpeed = 50f;
+        const float BaseSpeed = 70f;
+        const float BaseFrightSpeed = 50f;
         const float EyeSpeed = 200f;
-        public Ghost(char key, Board board, Color color, Direction dir, float timeToStartMove, char cornerChar, bool outOfRoom = false, bool canUseDoor = false)
-            : base(key, NormalSpeed, board)
+        const float SpeedFactor = 10f;
+        public Ghost(char key, Board board, Color color, Direction dir, float timeToStartMove, char cornerChar, int level, bool outOfRoom = false, bool canUseDoor = false)
+            : base(key, BaseSpeed, board)
         {
             Color = color;
             Direction = dir;
@@ -26,11 +28,13 @@ namespace Pac_Man
             ScatterCorner = new ScatterCorner(Board.GetInitialPosition(cornerChar)[0], Board.GetInitialPosition(cornerChar)[1]);
             Status = GhostStatus.normal;
             TimeScared = 10f;
-            //TimeInScatter = 5f;
-            //TimeToScatter = 10f;
             SwitchSprite = false;
             IntervalScared = 0f;
+            NormalSpeed = BaseSpeed + (SpeedFactor * level);
+            FrightSpeed = BaseFrightSpeed + (SpeedFactor * level);
         }
+        public float NormalSpeed { get; set; }
+        public float FrightSpeed { get; set; }
         public Color Color { get; set; }
         public bool CanMove { get; set; } = false;
         public bool OutRoom { get; set; }
@@ -38,8 +42,6 @@ namespace Pac_Man
         public float TimeToStartMove { get; set; }
         public float InitialTimeToStartMove { get; set; }
         public float TimeScared { get; set; }
-        //public float TimeInScatter { get; set; }
-        //public float TimeToScatter { get; set; }
         public float IntervalScared { get; set; }
         public Direction InitialDirection { get; set; }
         public int[] LastCell {  get; set; } = new int[2];
@@ -50,7 +52,7 @@ namespace Pac_Man
 
         public void Draw()
         {
-            if (Status == GhostStatus.normal)// || Status == GhostStatus.scatter)
+            if (Status == GhostStatus.normal)
             {
                 Raylib.DrawCircleSector(new Vector2(Bounds.X + (Bounds.Width / 2), Bounds.Y + (Bounds.Height / 2)), (Board.Pixel / 2), 180, 360, 1, Color);
                 Raylib.DrawRectangleV(new Vector2(Bounds.X, Bounds.Y + (Bounds.Height / 2)), new Vector2(Bounds.Width, Bounds.Height / 2), Color);
@@ -102,22 +104,11 @@ namespace Pac_Man
             Status = GhostStatus.scared;
             TimeScared = 10f;
             Speed = FrightSpeed;
-            //Direction = GetReverse(Direction);
-            //LastCell[0] = -1;
-            //LastCell[1] = -1;
             Reverse();
             IntervalScared = 0f;
             SwitchSprite = false;
         }
 
-        //public void SetScatter()
-        //{
-        //    Status = GhostStatus.scatter;
-        //    Direction = GetReverse(Direction);
-        //    LastCell[0] = -1;
-        //    LastCell[1] = -1;
-        //    //TimeInScatter = 5f;
-        //}
         public void SetNormal()
         { 
             Status = GhostStatus.normal;
@@ -125,7 +116,6 @@ namespace Pac_Man
             Speed = NormalSpeed;
             IntervalScared = 0f;
             SwitchSprite = false;
-            //TimeToScatter = 10f;
         }
 
         public void SetDead()
@@ -135,9 +125,11 @@ namespace Pac_Man
             CanUseDoor = true;
         }
 
-        public void Reset()
+        public void Reset(int level)
         {
             ResetPosition();
+            NormalSpeed = BaseSpeed + (SpeedFactor * level);
+            FrightSpeed = BaseFrightSpeed + (SpeedFactor * level);
             Revive(InitialTimeToStartMove, false, false, true);
         }
 
@@ -168,7 +160,6 @@ namespace Pac_Man
             }
             else
             {
-                //var change = TimeScared;
                 TimeScared -= deltaTime;
                 if (TimeScared < 2)
                 {
@@ -182,36 +173,6 @@ namespace Pac_Man
                 }
             }
         }
-
-        //public void CheckInScatteCounter(float deltaTime)
-        //{
-        //    if (Status == GhostStatus.scatter)
-        //    {
-        //        if (TimeInScatter <= 0)
-        //        {
-        //            SetNormal();
-        //        }
-        //        else
-        //        {
-        //            TimeInScatter -= deltaTime;
-        //        }
-        //    }
-        //}
-
-        //public void CheckToBeScatteCounter(float deltaTime)
-        //{
-        //    if (Status == GhostStatus.normal)
-        //    {
-        //        if (TimeToScatter <= 0)
-        //        {
-        //            SetScatter();
-        //        }
-        //        else
-        //        {
-        //            TimeToScatter -= deltaTime;
-        //        }
-        //    }
-        //}
 
         public bool isInitialCell(int row, int col)
         {

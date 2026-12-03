@@ -15,17 +15,17 @@ namespace Pac_Man
             TimeInDead = 2f;
             TimeToLife = 2f;
             TimeToNext = 2f;
+            Level = 1;
             Board = new Board(WidthWindow, HeightWindow);
             Maze = new Maze(Board);
             Player = new Player('p', 100, Board);
-            Ghost Blinky = new Ghost('b', Board, Color.Red, Direction.Left, 0f, '1', false, true);
-            Ghost Pinky = new Ghost('r', Board, Color.Pink, Direction.Left, 5f,'2', false, true);
-            Ghost Inky = new Ghost('i', Board, Color.SkyBlue, Direction.Right, 10f, '3', false, true);
-            Ghost Clyde = new Ghost('c', Board, Color.Orange, Direction.Right, 15f, '4', false, true);
+            Ghost Blinky = new Ghost('b', Board, Color.Red, Direction.Left, 0f, '1', Level, false, true);
+            Ghost Pinky = new Ghost('r', Board, Color.Pink, Direction.Left, 5f,'2', Level, false, true);
+            Ghost Inky = new Ghost('i', Board, Color.SkyBlue, Direction.Right, 10f, '3', Level, false, true);
+            Ghost Clyde = new Ghost('c', Board, Color.Orange, Direction.Right, 15f, '4', Level, false, true);
             Ghosts = new List<Ghost> { Blinky, Pinky, Inky, Clyde };
             TimeInScatter = 5f;
             TimeToScatter = 10f;
-            Level = 1;
         }
         public int HeightWindow { get; private set; }
         public int WidthWindow { get; private set; }
@@ -156,6 +156,7 @@ namespace Pac_Man
                     if(Raylib.IsKeyPressed(KeyboardKey.S))
                         Status = GameStatus.Ready;
                     break;
+                case GameStatus.Ready:
                 case GameStatus.Playing:
                     Player.HandleInput();
                     if (Raylib.IsKeyPressed(KeyboardKey.P))
@@ -239,7 +240,7 @@ namespace Pac_Man
             foreach(var g in Ghosts)
             {
                 if(!Collides(Player, g)) continue;
-                if(g.Status == GhostStatus.normal)// || g.Status == GhostStatus.scatter)
+                if(g.Status == GhostStatus.normal)
                 {
                     KillPlayer();
                     return;
@@ -303,6 +304,7 @@ namespace Pac_Man
             Player.Lifes = 3;
             Player.EatedGhosts = 0;
             Level = 1;
+            Player.ExtraLifeFactor = 1;
             Maze.SetCells();
         }
 
@@ -317,7 +319,7 @@ namespace Pac_Man
             TimeToScatter = 10f;
             CurrentMode = GhostMode.normal;
             foreach (var g in Ghosts)
-                g.Reset();
+                g.Reset(Level);
         }
 
         public void CheckToBeScatteCounter()
