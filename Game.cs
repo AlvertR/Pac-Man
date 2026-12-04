@@ -6,6 +6,8 @@ namespace Pac_Man
     public class Game
     {
         private static readonly Random Rnd = new Random();
+        const float PlayerBaseSpeed = 100f;
+        const float PlayerPowerSpeed = 110f;
         public Game(int width, int height, string name, int fps)
         {
             HeightWindow = height;
@@ -18,7 +20,7 @@ namespace Pac_Man
             Level = 1;
             Board = new Board(WidthWindow, HeightWindow);
             Maze = new Maze(Board);
-            Player = new Player('p', 100, Board);
+            Player = new Player('p', PlayerBaseSpeed, Board);
             Ghost Blinky = new Ghost('b', Board, Color.Red, Direction.Left, 0f, '1', Level, false, true);
             Ghost Pinky = new Ghost('r', Board, Color.Pink, Direction.Left, 5f,'2', Level, false, true);
             Ghost Inky = new Ghost('i', Board, Color.SkyBlue, Direction.Right, 10f, '3', Level, false, true);
@@ -196,9 +198,9 @@ namespace Pac_Man
                     CheckInScatteCounter();
             }
             if (Ghosts.Any(g => g.Status == GhostStatus.scared))
-                Player.Speed = 160f;
+                Player.Speed = PlayerPowerSpeed;
             else
-                Player.Speed = 100f;
+                Player.Speed = PlayerBaseSpeed;
         }
 
         public void MoveGhost()
@@ -208,22 +210,22 @@ namespace Pac_Man
                 switch (g.Key)
                 {
                     case 'b':
-                        g.BaseMove(DeltaTime, Maze, Player.MazeRow, Player.MazeCol, Rnd, CurrentMode, Level);
+                        g.BaseMove(DeltaTime, Maze, Player.MazeRow, Player.MazeCol, Rnd, CurrentMode);
                         break;
                     case 'r':
                         var targetPinky = g.GetTarget(Player, 4);
-                        g.BaseMove(DeltaTime, Maze, targetPinky.row, targetPinky.col, Rnd, CurrentMode, Level);
+                        g.BaseMove(DeltaTime, Maze, targetPinky.row, targetPinky.col, Rnd, CurrentMode);
                         break;
                     case 'i':
                         var pivote = g.GetTarget(Player, 2);
                         (int row, int col) targetInky = ((2 * pivote.row - blinky.MazeRow), (2 * pivote.col - blinky.MazeCol));
-                        g.BaseMove(DeltaTime, Maze, targetInky.row, targetInky.col, Rnd, CurrentMode, Level);
+                        g.BaseMove(DeltaTime, Maze, targetInky.row, targetInky.col, Rnd, CurrentMode);
                         break;
                     case 'c':
                         int dx = g.MazeCol - Player.MazeCol;
                         int dy = g.MazeRow - Player.MazeRow;
                         (int row, int col) targetClyde = dx * dx + dy * dy > 64 ? (Player.MazeRow, Player.MazeCol) : (g.ScatterCorner.Row, g.ScatterCorner.Col);
-                        g.BaseMove(DeltaTime, Maze, targetClyde.row, targetClyde.col, Rnd, CurrentMode, Level);
+                        g.BaseMove(DeltaTime, Maze, targetClyde.row, targetClyde.col, Rnd, CurrentMode);
                         break;
                 }
             }
@@ -313,8 +315,8 @@ namespace Pac_Man
             Player.EatedGhosts = 0;
             Player.ExtraLifeFactor = 1;
             Maze.SetCells();
-            foreach (var g in Ghosts)
-                g.TimeScared = 10f;
+            //foreach (var g in Ghosts)
+            //    g.TimeScared = 10f;
         }
 
         public void ResetActors()

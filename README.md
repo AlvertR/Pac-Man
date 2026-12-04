@@ -2,7 +2,7 @@
 
 Bugs y problemas nuevos
 
-  1. Pasas el nivel por cuatro métodos y no hace falta (Ghost.cs:115-123, 140, 159, 216).
+  ✅1. Pasas el nivel por cuatro métodos y no hace falta (Ghost.cs:115-123, 140, 159, 216).
   SetNormal(level) calcula TimeScared, pero SetScared(level) lo vuelve a calcular cada vez que el fantasma se asusta. Lo
   que calcula SetNormal nunca se usa. Por eso el parámetro level viaja por BaseMove, Revive, CheckScaredCounter y
   SetNormal sin servir para nada.
@@ -12,7 +12,7 @@ Bugs y problemas nuevos
   - Esto también arregla que el constructor calcule las velocidades sin tope y Reset() con tope (Ghost.cs:35-36 contra
     135-136).
 
-  2. Desde el nivel 6 los fantasmas son más rápidos que tú.
+  ✅2. Desde el nivel 6 los fantasmas son más rápidos que tú.
   NormalSpeed llega al tope de 105 en el nivel 6 (75 + 5·6). El jugador va a 100, así que en una recta Blinky siempre te
   alcanza.
   - Ese 105 lo sugerí yo en la revisión anterior, y fue un error porque el jugador va a 100.
@@ -20,16 +20,16 @@ Bugs y problemas nuevos
     Pac-Man.
   - El tope de 105 para FrightSpeed no afecta, porque mientras están asustados tú vas a 160.
 
-  3. El tiempo asustado baja muy despacio (ScaredReduce = 0.2f).
+  ✅3. El tiempo asustado baja muy despacio (ScaredReduce = 0.2f).
   En el nivel 10 todavía duran 8.2 s, y el mínimo de 3 s se alcanza hasta el nivel 36. Prueba con 0.5 a 1.0 por nivel si
   quieres que se note.
 
   4. La velocidad del jugador depende de que quede algún fantasma asustado (Game.cs:198-201).
   Si te comes los 4 fantasmas, vuelves a 100 aunque al power pellet todavía le quede tiempo. Además, 160 es 60% más
-  rápido, lo cual hace el modo asustado muy fácil (en el original es ~+5-10%). Los valores 100 y 160 están sueltos en el
+  ✅rápido, lo cual hace el modo asustado muy fácil (en el original es ~+5-10%). Los valores 100 y 160 están sueltos en el
   código: sácalos a constantes en Player.
 
-  5. Código muerto en ResetGame (Game.cs:316-317).
+  ✅5. Código muerto en ResetGame (Game.cs:316-317).
   El foreach ... g.TimeScared = 10f no hace nada, porque ResetActors() → Reset() → Revive() → SetNormal() ya lo asigna.
   Además usa 10 en lugar de MaxTimeScared. Bórralo.
 

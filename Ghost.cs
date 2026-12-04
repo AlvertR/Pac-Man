@@ -11,7 +11,7 @@ namespace Pac_Man
         const float SpeedFactor = 5f;
         const float MaxTimeScared = 10f;
         const float MinTimeScared = 3f;
-        const float ScaredReduce = 0.2f;
+        const float ScaredReduce = 0.5f;
         public Ghost(char key, Board board, Color color, Direction dir, float timeToStartMove, char cornerChar, int level, bool outOfRoom = false, bool canUseDoor = false)
             : base(key, BaseSpeed, board)
         {
@@ -29,11 +29,12 @@ namespace Pac_Man
             DoorPosition[1] = doorPos[1];
             ScatterCorner = new ScatterCorner(Board.GetInitialPosition(cornerChar)[0], Board.GetInitialPosition(cornerChar)[1]);
             Status = GhostStatus.normal;
-            TimeScared = MaxTimeScared;
+            ApplyLevel(level);
+            //TimeScared = MaxTimeScared;
             SwitchSprite = false;
             IntervalScared = 0f;
-            NormalSpeed = BaseSpeed + (SpeedFactor * level);
-            FrightSpeed = BaseFrightSpeed + (SpeedFactor * level);
+            //NormalSpeed = BaseSpeed + (SpeedFactor * level);
+            //FrightSpeed = BaseFrightSpeed + (SpeedFactor * level);
             Speed = NormalSpeed;
         }
         public float NormalSpeed { get; set; }
@@ -95,6 +96,13 @@ namespace Pac_Man
             }
         }
 
+        public void ApplyLevel(int level)
+        {
+            TimeScared = MathF.Max(MinTimeScared, MaxTimeScared - (ScaredReduce * (level - 1)));
+            NormalSpeed = MathF.Min(BaseSpeed + SpeedFactor * level, 95f);
+            FrightSpeed = MathF.Min(BaseFrightSpeed + (SpeedFactor * level), 95f);
+        }
+
         public void Reverse()
         {
             Direction = GetReverse(Direction);
@@ -112,11 +120,11 @@ namespace Pac_Man
             SwitchSprite = false;
         }
 
-        public void SetNormal(int level)
+        public void SetNormal()
         { 
             Status = GhostStatus.normal;
             //TimeScared = 10f;
-            TimeScared = MathF.Max(MinTimeScared, MaxTimeScared - (ScaredReduce * (level - 1))); ;
+            //TimeScared = MathF.Max(MinTimeScared, MaxTimeScared - (ScaredReduce * (level - 1))); ;
             Speed = NormalSpeed;
             IntervalScared = 0f;
             SwitchSprite = false;
@@ -132,14 +140,15 @@ namespace Pac_Man
         public void Reset(int level)
         {
             ResetPosition();
-            NormalSpeed = MathF.Min(BaseSpeed + SpeedFactor *level, 105f);
-            FrightSpeed = MathF.Min(BaseFrightSpeed + (SpeedFactor * level), 105f);
-            Revive(InitialTimeToStartMove, false, level, false, true);
+            //NormalSpeed = MathF.Min(BaseSpeed + SpeedFactor *level, 105f);
+            //FrightSpeed = MathF.Min(BaseFrightSpeed + (SpeedFactor * level), 105f);
+            ApplyLevel(level);
+            Revive(InitialTimeToStartMove, false, false, true);
         }
 
-        public void Revive(float timeToStartMove, bool canMove, int lavel, bool outOfRoom = false, bool canUseDoor = true)
+        public void Revive(float timeToStartMove, bool canMove, bool outOfRoom = false, bool canUseDoor = true)
         {
-            SetNormal(lavel);
+            SetNormal();
             Direction = InitialDirection;
             TimeToStartMove = timeToStartMove;
             OutRoom = outOfRoom;
@@ -156,11 +165,11 @@ namespace Pac_Man
                 TimeToStartMove -= deltaTime;
         }
 
-        public void CheckScaredCounter(float deltaTime, int level)
+        public void CheckScaredCounter(float deltaTime)
         {
             if (TimeScared <= 0)
             {
-                SetNormal(level);
+                SetNormal();
             }
             else
             {
@@ -213,7 +222,7 @@ namespace Pac_Man
             }
         }
 
-        public void BaseMove(float deltaTime, Maze maze, int targetRow, int targetCol, Random rnd, GhostMode mode, int level)
+        public void BaseMove(float deltaTime, Maze maze, int targetRow, int targetCol, Random rnd, GhostMode mode)
         {
             StartMoveCounter(deltaTime);
             if (CanMove)
@@ -227,7 +236,7 @@ namespace Pac_Man
                         var basePos = Board.GetInitialPosition(Key);
                         if (isInitialCell(basePos[0], basePos[1]))
                         {
-                            Revive(0f, true, level);
+                            Revive(0f, true);
                         }
                         else
                             ChooseDirection(maze, basePos[0], basePos[1]);
@@ -251,7 +260,7 @@ namespace Pac_Man
                 UpdateColRow();
             }
             if (Status == GhostStatus.scared)
-                CheckScaredCounter(deltaTime, level);
+                CheckScaredCounter(deltaTime);
         }
 
         public (int row, int col) GetTarget(Entity entity, int n)
